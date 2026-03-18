@@ -1,0 +1,68 @@
+<!-- templates/accounts/register.html -->
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Sign up - CodeArena{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper py-5 mt-5">
+    <div class="card shadow-lg border-0 rounded-4 p-5 mx-auto" style="max-width: 550px;">
+        <div class="text-center mb-5">
+            <div class="d-inline-flex p-3 bg-success bg-opacity-10 rounded-circle mb-3 text-success">
+                <span style="font-size: 2rem;">🏆</span>
+            </div>
+            <h1 class="fw-bold mb-2">Join the Arena</h1>
+            <p class="text-secondary">Start your competitive journey today</p>
+        </div>
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger mb-4">
+            {% for error in form.non_field_errors %}
+                <p class="mb-0">{{ error }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            <div class="row g-3">
+                <div class="col-md-12">
+                    {{ form.username|as_crispy_field }}
+                </div>
+                <div class="col-md-12">
+                    {{ form.email|as_crispy_field }}
+                </div>
+                <div class="col-md-6">
+                    {{ form.first_name|as_crispy_field }}
+                </div>
+                <div class="col-md-6">
+                    {{ form.last_name|as_crispy_field }}
+                </div>
+                <div class="col-md-6">
+                    {{ form.password|as_crispy_field }}
+                </div>
+                <div class="col-md-6">
+                    {{ form.password_confirmation|as_crispy_field }}
+                </div>
+            </div>
+            
+            <div class="d-grid gap-3 mt-4">
+                <button type="submit" class="btn btn-primary btn-lg fw-bold shadow-sm">CREATE ACCOUNT</button>
+            </div>
+        </form>
+
+        <div class="text-center mt-5 pt-3 border-top">
+            <p class="text-secondary mb-0">Already an arena elite?
+            <a href="{% url 'accounts:login' %}" class="fw-bold text-primary text-decoration-none ms-1">Sign In</a></p>
+        </div>
+    </div>
+</div>
+
+<style>
+.auth-wrapper { min-height: 80vh; display: flex; align-items: center; justify-content: center; }
+.auth-form input { border-radius: 12px !important; padding: 0.8rem 1.25rem !important; border-color: var(--border-color) !important; margin-top: 0.5rem; }
+.auth-form label { font-weight: 700; color: var(--text-secondary); margin-left: 5px; font-size: 0.85rem; letter-spacing: 0.5px; }
+.auth-form .form-group { margin-bottom: 1.5rem; }
+.auth-form .help-block { font-size: 0.75rem; color: var(--text-muted); padding: 5px 10px; border-left: 3px solid var(--border-color); margin-top: 10px; background: var(--bg-muted); }
+</style>
+{% endblock %}

@@ -1,0 +1,33 @@
+<!-- templates/404.html -->
+{% extends 'base.html' %}
+
+{% block title %}Arena Not Found - CodeArena{% endblock %}
+
+{% block content %}
+<div class="container text-center py-5 my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="display-1 fw-bold text-primary mb-2" style="font-size: 8rem; letter-spacing: -10px; opacity: 0.1;">404</div>
+            <div class="mt-n5 position-relative">
+                <div class="display-3 mb-4">🕵️‍♂️</div>
+                <h1 class="fw-bold mb-3">Segment Fault: Page Not Found</h1>
+                <p class="text-secondary mb-5 fs-5">The path you're looking for doesn't exist in our memory. It might have been garbage collected or moved to a different sector.</p>
+                
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="javascript:history.back()" class="btn btn-secondary btn-lg px-5 border-0">BACK TO PREV</a>
+                    <a href="{% url 'home' %}" class="btn btn-primary btn-lg px-5 shadow-lg border-0">RETURN TO BASE</a>
+                </div>
+            </div>
+
+            <div class="mt-5 pt-5">
+                <p class="text-muted small fw-bold text-uppercase mb-3">Quick Shortcuts</p>
+                <div class="d-flex justify-content-center gap-4">
+                    <a href="{% url 'problems:list' %}" class="text-decoration-none text-primary fw-bold">Explore Problems</a>
+                    <a href="{% url 'contests:list' %}" class="text-decoration-none text-primary fw-bold">Live Contests</a>
+                    <a href="{% url 'leaderboard:global' %}" class="text-decoration-none text-primary fw-bold">Rankings</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

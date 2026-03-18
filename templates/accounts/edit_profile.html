@@ -1,0 +1,137 @@
+<!-- templates/accounts/edit_profile.html -->
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Edit Profile - CodeArena{% endblock %}
+
+{% block content %}
+<div class="row mb-5 align-items-center mt-5">
+    <div class="col-md-8">
+        <h1 class="fw-bold mb-1">Account Settings</h1>
+        <p class="text-secondary mb-0">Customize your arena presence and public data</p>
+    </div>
+    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+        <a href="{% url 'accounts:profile' user.username %}" class="btn btn-outline px-4 fw-bold shadow-sm">VIEW PUBLIC PROFILE</a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-lg rounded-5 overflow-hidden mb-5">
+    <div class="card-body p-0">
+        <form method="post" enctype="multipart/form-data" class="premium-form">
+            {% csrf_token %}
+            <div class="row g-0">
+                <!-- Sidebar: Photo & Identity -->
+                <div class="col-lg-4 bg-light bg-opacity-50 p-5 p-md-5 border-end">
+                    <div class="text-center sticky-top" style="top: 2rem;">
+                        <h5 class="fw-bold text-uppercase small text-primary mb-4 letter-spacing-1">Warrior Identity</h5>
+                        
+                        <div class="position-relative d-inline-block mb-4">
+                            <div id="avatar-preview-container">
+                                {% if user.profile.avatar %}
+                                    <img src="{{ user.profile.avatar.url }}" alt="Avatar" class="profile-avatar shadow-lg border border-5 border-white" id="avatar-preview" style="width: 200px; height: 200px; object-fit: cover; border-radius: 50%;">
+                                {% else %}
+                                    <div class="profile-avatar shadow-lg bg-primary text-white d-flex align-items-center justify-content-center fw-bold border border-5 border-white" id="avatar-preview-fallback" style="width: 200px; height: 200px; border-radius: 50%; font-size: 5rem; background: linear-gradient(135deg, var(--color-primary), var(--color-accent));">
+                                        {{ user.username|make_list|first|upper }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <label for="id_avatar" class="position-absolute bottom-0 end-0 bg-primary text-white p-3 rounded-circle shadow-lg cursor-pointer transition hover-lift" title="Change Identity Photo">
+                                <i class="bi bi-camera-fill"></i>
+                            </label>
+                        </div>
+
+                        <div class="d-none">
+                            {{ profile_form.avatar }}
+                        </div>
+
+                        <h4 class="fw-bold mb-1">{{ user.username }}</h4>
+                        <p class="text-muted small">Global Rating: <span class="text-warning fw-bold">{{ user.profile.rating }}</span></p>
+                        
+                        <div class="alert alert-info border-0 rounded-4 mt-5 text-start small p-4">
+                            <h6 class="fw-bold mb-2"><i class="bi bi-info-circle-fill me-2"></i>Photo Guidelines</h6>
+                            <ul class="mb-0 ps-3">
+                                <li>Recommended: 400x400px Square</li>
+                                <li>Max file size: 2.0 MB</li>
+                                <li>Formats: JPG, PNG, WEBP</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Content: Form Fields -->
+                <div class="col-lg-8 p-5 p-md-5 bg-white">
+                    <div class="mb-5">
+                        <h4 class="fw-bold text-primary mb-4 border-bottom pb-3"><i class="bi bi-person-lines-fill me-2"></i>CORE VITAL DATA</h4>
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                {{ user_form.first_name|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ user_form.last_name|as_crispy_field }}
+                            </div>
+                            <div class="col-md-12">
+                                {{ user_form.email|as_crispy_field }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-5">
+                        <h4 class="fw-bold text-primary mb-4 border-bottom pb-3"><i class="bi bi-globe2 me-2"></i>PUBLIC ARENA STATS</h4>
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                {{ profile_form.country|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ profile_form.github_url|as_crispy_field }}
+                            </div>
+                            <div class="col-md-12">
+                                {{ profile_form.bio|as_crispy_field }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-3 mt-5 pt-4 border-top">
+                        <a href="{% url 'accounts:profile' user.username %}" class="btn btn-secondary border-0 px-5 fw-bold py-3 rounded-4">DISCARD CHANGES</a>
+                        <button type="submit" class="btn btn-primary px-5 fw-bold py-3 rounded-4 shadow-lg border-0">SAVE WARRIOR DATA</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.letter-spacing-1 { letter-spacing: 1px; }
+.cursor-pointer { cursor: pointer; }
+.hover-lift:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg) !important; }
+.premium-form .form-control { border-radius: 12px; padding: 0.8rem 1.25rem; background-color: var(--bg-muted); border: 1px solid transparent; transition: 0.2s; }
+.premium-form .form-control:focus { background-color: #ffffff; border-color: var(--color-primary); box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+.premium-form label { font-weight: 700; color: var(--text-secondary); margin-bottom: 0.5rem; font-size: 0.85rem; letter-spacing: 0.5px; opacity: 0.8; }
+</style>
+
+<script>
+document.getElementById('id_avatar').onchange = function(evt) {
+    const [file] = evt.target.files;
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const preview = document.getElementById('avatar-preview');
+            const fallback = document.getElementById('avatar-preview-fallback');
+            
+            if (preview) {
+                preview.src = e.target.result;
+            } else if (fallback) {
+                // Create a new image element if fallback was shown
+                const img = document.createElement('img');
+                img.id = 'avatar-preview';
+                img.className = 'profile-avatar shadow-lg border border-5 border-white';
+                img.style = 'width: 200px; height: 200px; object-fit: cover; border-radius: 50%;';
+                img.src = e.target.result;
+                fallback.parentNode.replaceChild(img, fallback);
+            }
+        }
+        reader.readAsDataURL(file);
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,186 @@
+<!-- templates/contests/list.html -->
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Contests - CodeArena{% endblock %}
+
+{% block content %}
+<div class="row mb-5 align-items-center">
+    <div class="col-md-6">
+        <h1 class="fw-bold mb-1">Contest Arena</h1>
+        <p class="text-secondary mb-0">Join the world's elite coders in real-time battles</p>
+    </div>
+    <div class="col-md-6 text-md-end mt-3 mt-md-0">
+        {% if request.user.profile.is_admin %}
+            <a href="{% url 'contests:create' %}" class="btn btn-primary shadow-sm px-4 fw-bold">
+                <i class="bi bi-plus-lg me-2"></i>CREATE CONTEST
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="tabs-container">
+    <div class="tabs mb-5">
+        <button class="tab-btn active" data-tab-target="active-contests">
+            ACTIVE <span class="badge bg-success bg-opacity-10 text-success ms-2 rounded-pill px-2">{{ active_contests.count }}</span>
+        </button>
+        <button class="tab-btn" data-tab-target="upcoming-contests">
+            UPCOMING <span class="badge bg-warning bg-opacity-10 text-warning ms-2 rounded-pill px-2">{{ upcoming_contests.count }}</span>
+        </button>
+        <button class="tab-btn" data-tab-target="past-contests">
+            PAST REVIEWS
+        </button>
+    </div>
+
+    <div class="tab-content transition active" id="active-contests">
+        {% if active_contests %}
+            <div class="row g-4">
+                {% for contest in active_contests %}
+                <div class="col-lg-6">
+                    <div class="card contest-card shadow-sm border-0 rounded-4 p-4 hover-lift">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="contest-card-status active">LIVE NOW</div>
+                            {% if contest.is_rated %}<span class="badge bg-danger rounded-pill px-3 py-1 text-uppercase fw-bold" style="font-size: 0.7rem;">Rated</span>{% endif %}
+                        </div>
+                        <h3 class="fw-bold mb-2">
+                            <a href="{% url 'contests:detail' contest.slug %}" class="text-decoration-none text-reset">{{ contest.title }}</a>
+                        </h3>
+                        <p class="text-secondary mb-4">{{ contest.description|truncatewords:25 }}</p>
+                        
+                        <div class="d-flex justify-content-between align-items-end pt-3 border-top">
+                            <div class="text-muted small">
+                                <div class="mb-2"><i class="bi bi-clock-fill me-2"></i>Ends: {{ contest.end_time|naturaltime }}</div>
+                                <div><i class="bi bi-people-fill me-2"></i>{{ contest.participants.count|intcomma }} Participating</div>
+                            </div>
+                            <div>
+                                {% if request.user.is_authenticated %}
+                                    {% if contest.id in joined_contests %}
+                                        <a href="{% url 'contests:detail' contest.slug %}" class="btn btn-primary px-4 fw-bold shadow-sm">ENTER ARENA</a>
+                                    {% else %}
+                                        <form method="post" action="{% url 'contests:join' contest.slug %}" class="m-0 p-0 border-0 shadow-none">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-outline px-4 fw-bold">JOIN NOW</button>
+                                        </form>
+                                    {% endif %}
+                                {% else %}
+                                    <a href="{% url 'accounts:login' %}" class="btn btn-outline px-4 fw-bold">LOGIN TO JOIN</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card border-0 shadow-sm text-center py-5 rounded-4 p-5">
+                <div class="display-1 opacity-25 mb-3">🎐</div>
+                <h3 class="fw-bold text-muted">No Live Contests</h3>
+                <p class="text-secondary">Check the upcoming tab for scheduled events.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="tab-content transition" id="upcoming-contests">
+        {% if upcoming_contests %}
+            <div class="row g-4">
+                {% for contest in upcoming_contests %}
+                <div class="col-lg-6">
+                    <div class="card contest-card shadow-sm border-0 rounded-4 p-4 hover-lift">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="contest-card-status upcoming">Scheduled</div>
+                            {% if contest.is_rated %}<span class="badge bg-danger rounded-pill px-3 py-1 text-uppercase fw-bold" style="font-size: 0.7rem;">Rated</span>{% endif %}
+                        </div>
+                        <h3 class="fw-bold mb-2">
+                            <a href="{% url 'contests:detail' contest.slug %}" class="text-decoration-none text-reset">{{ contest.title }}</a>
+                        </h3>
+                        <p class="text-secondary mb-4">{{ contest.description|truncatewords:25 }}</p>
+                        
+                        <div class="d-flex justify-content-between align-items-end pt-3 border-top">
+                            <div class="text-muted small">
+                                <div class="mb-2"><i class="bi bi-calendar-check-fill me-2"></i>Starts: {{ contest.start_time|date:"M d, H:i" }}</div>
+                                <div><i class="bi bi-hourglass-split me-2"></i>Duration: {{ contest.duration_minutes }} Minutes</div>
+                            </div>
+                            <div>
+                                {% if request.user.is_authenticated %}
+                                    {% if contest.id in joined_contests %}
+                                        <div class="d-flex gap-2">
+                                            <form method="post" action="{% url 'contests:leave' contest.slug %}" class="m-0 p-0 shadow-none border-0">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-secondary border-0 btn-sm text-danger opacity-75">Leave</button>
+                                            </form>
+                                            <span class="btn btn-secondary border-0 btn-sm disabled text-success fw-bold">REGISTERED</span>
+                                        </div>
+                                    {% else %}
+                                        <form method="post" action="{% url 'contests:join' contest.slug %}" class="m-0 p-0 shadow-none border-0">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-primary px-4 fw-bold">REGISTER</button>
+                                        </form>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card border-0 shadow-sm text-center py-5 rounded-4 p-5">
+                <div class="display-1 opacity-25 mb-3">📅</div>
+                <h3 class="fw-bold text-muted">No Upcoming Contests</h3>
+                <p class="text-secondary">Stay tuned for future announcements!</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="tab-content transition" id="past-contests">
+        {% if past_contests %}
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Contest Title</th>
+                                <th>Conclusion</th>
+                                <th>Ranks</th>
+                                <th>Problems</th>
+                                <th class="text-end pe-4">Review</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for contest in past_contests %}
+                            <tr>
+                                <td class="ps-4 fw-bold">
+                                    <a href="{% url 'contests:detail' contest.slug %}" class="text-decoration-none text-reset">{{ contest.title }}</a>
+                                    {% if contest.is_rated %}<span class="badge bg-danger bg-opacity-10 text-danger ms-2 rounded-pill px-2 py-1 small" style="font-size: 0.6rem;">RATED</span>{% endif %}
+                                </td>
+                                <td class="text-muted">{{ contest.end_time|date:"b d, Y" }}</td>
+                                <td class="text-primary fw-bold">{{ contest.participants.count|intcomma }} Enrolled</td>
+                                <td class="text-secondary">{{ contest.problems.count }} Sets</td>
+                                <td class="text-end pe-4">
+                                    <a href="{% url 'contests:detail' contest.slug %}" class="btn btn-outline btn-sm px-3">View Result</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% else %}
+            <div class="card border-0 shadow-sm text-center py-5 rounded-4 p-5">
+                <h3 class="fw-bold text-muted">History Clear</h3>
+                <p class="text-secondary">No past contests found in records.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.tab-btn { font-size: 1rem; letter-spacing: 1px; color: var(--text-secondary); border-bottom: 3px solid transparent; padding: 1rem 0; background: none; border-top: none; border-left: none; border-right: none; cursor: pointer; transition: 0.3s; font-weight: 700; opacity: 0.6; }
+.tab-btn.active { color: var(--color-accent); border-bottom-color: var(--color-accent); opacity: 1; }
+.contest-card-status { display: inline-block; padding: 0.4rem 0.8rem; border-radius: 8px; font-weight: 800; font-size: 0.75rem; text-transform: uppercase; margin-bottom: 1rem; letter-spacing: 1px; }
+.contest-card-status.active { background: rgba(22, 163, 74, 0.1); color: var(--color-success); border: 1px solid rgba(22, 163, 74, 0.2); }
+.contest-card-status.upcoming { background: rgba(217, 119, 6, 0.1); color: var(--color-warning); border: 1px solid rgba(217, 119, 6, 0.2); }
+.hover-lift:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg) !important; transition: 0.3s; }
+.transition { transition: opacity 0.3s ease-in-out; }
+</style>
+{% endblock %}

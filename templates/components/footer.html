@@ -1,0 +1,32 @@
+<!-- templates/components/footer.html -->
+<footer class="footer">
+    <div class="container footer-content">
+        <div class="footer-col about">
+            <h4 class="footer-logo">CodeArena</h4>
+            <p>CodeArena is a premier platform for competitive programmers to sharpen their skills through contests, problem-solving, and global rankings.</p>
+        </div>
+        <div class="footer-col platform">
+            <h5>Platform</h5>
+            <ul>
+                <li><a href="{% url 'problems:list' %}">Problems</a></li>
+                <li><a href="{% url 'contests:list' %}">Contests</a></li>
+                <li><a href="{% url 'leaderboard:global' %}">Leaderboard</a></li>
+                <li><a href="#">API Documentation</a></li>
+            </ul>
+        </div>
+        <div class="footer-col connect">
+            <h5>Connect</h5>
+            <ul>
+                <li><a href="https://github.com"><i class="bi bi-github"></i> GitHub</a></li>
+                <li><a href="#"><i class="bi bi-twitter"></i> Twitter</a></li>
+                <li><a href="#"><i class="bi bi-discord"></i> Discord</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <div class="container d-flex justify-between align-center">
+            <p>&copy; 2026 CodeArena Engine. All rights reserved.</p>
+            <p>Built with <span class="text-primary fw-bold">Django</span></p>
+        </div>
+    </div>
+</footer>

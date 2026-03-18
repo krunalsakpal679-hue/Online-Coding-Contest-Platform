@@ -1,0 +1,125 @@
+<!-- templates/home.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="hero-section text-center py-5">
+    <div class="container py-5 mt-5">
+        <h1 class="display-1 fw-bold mb-3" style="letter-spacing: -3px;">Code. Compete. <span class="text-primary">Conquer.</span></h1>
+        <p class="lead text-secondary fs-4 mb-5 mx-auto" style="max-width: 700px;">The premier platform for competitive programmers to challenge themselves, climb the global rankings, and master the art of algorithms.</p>
+        
+        <div class="d-flex justify-content-center gap-3 mb-5 pb-5">
+            {% if not user.is_authenticated %}
+                <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg px-5 shadow-lg">JOIN THE ARENA</a>
+                <a href="{% url 'accounts:login' %}" class="btn btn-secondary btn-lg px-5">SIGN IN</a>
+            {% else %}
+                <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg px-5 shadow-lg">GO TO DASHBOARD</a>
+                <a href="{% url 'problems:list' %}" class="btn btn-secondary btn-lg px-5">EXPLORE PROBLEMS</a>
+            {% endif %}
+        </div>
+<section class="stats-bar bg-white border-bottom py-4">
+    <div class="container">
+        <div class="row text-center g-4">
+            <div class="col-6 col-md-3">
+                <h2 class="fw-bold mb-0 text-primary">{{ problems_count }}</h2>
+                <p class="text-muted small fw-bold text-uppercase">Challenges</p>
+            </div>
+            <div class="col-6 col-md-3">
+                <h2 class="fw-bold mb-0 text-success">{{ users_count }}</h2>
+                <p class="text-muted small fw-bold text-uppercase">Elite Coders</p>
+            </div>
+            <div class="col-6 col-md-3">
+                <h2 class="fw-bold mb-0 text-warning">{{ upcoming_contests_count }}</h2>
+                <p class="text-muted small fw-bold text-uppercase">Upcoming</p>
+            </div>
+            <div class="col-6 col-md-3">
+                <h2 class="fw-bold mb-0 text-danger">LIVE</h2>
+                <p class="text-muted small fw-bold text-uppercase">Contests</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if active_contests %}
+<section class="featured-contests py-5 bg-light border-bottom">
+    <div class="container py-4">
+        <div class="d-flex justify-content-between align-items-end mb-5">
+            <div>
+                <h2 class="fw-bold mb-0">Featured <span class="text-primary">Battles</span></h2>
+                <p class="text-secondary mb-0">Hop in and start climbing the ranks now</p>
+            </div>
+            <a href="{% url 'contests:list' %}" class="btn btn-outline btn-sm fw-bold">VIEW ALL</a>
+        </div>
+        <div class="row g-4">
+            {% for contest in active_contests %}
+                <div class="col-md-4">
+                    <div class="card contest-card shadow-sm border-0 rounded-4 p-4 hover-lift h-100">
+                        <div class="contest-card-status active mb-3">LIVE</div>
+                        <h4 class="fw-bold mb-3">{{ contest.title }}</h4>
+                        <div class="d-flex justify-content-between align-items-center mt-auto pt-3 border-top">
+                            <span class="text-muted small"><i class="bi bi-people me-1"></i> {{ contest.participants.count }}</span>
+                            <a href="{% url 'contests:detail' contest.slug %}" class="btn btn-primary btn-sm px-3 fw-bold">ENTER</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="features-grid py-5">
+    <div class="container py-5">
+        <div class="row g-4">
+            <!-- Live Contests -->
+            <div class="col-md-4">
+                <div class="card h-100 p-5 text-center border-0 shadow-sm rounded-4 hover-lift">
+                    <div class="feature-icon mb-4 fs-1 bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center rounded-circle" style="width: 80px; height: 80px; margin: 0 auto;">
+                        🏆
+                    </div>
+                    <h3 class="fw-bold mb-3">Live Contests</h3>
+                    <p class="text-secondary">Battle against hundreds of experts in real-time. ICPC-style penalty logic and live refreshing leaderboards.</p>
+                    <div class="mt-auto">
+                        <a href="{% url 'contests:list' %}" class="btn btn-outline-primary btn-sm rounded-pill px-4 mt-3">View Contests</a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Problems -->
+            <div class="col-md-4">
+                <div class="card h-100 p-5 text-center border-0 shadow-sm rounded-4 hover-lift">
+                    <div class="feature-icon mb-4 fs-1 bg-success bg-opacity-10 text-success d-inline-flex align-items-center justify-content-center rounded-circle" style="width: 80px; height: 80px; margin: 0 auto;">
+                        💻
+                    </div>
+                    <h3 class="fw-bold mb-3">600+ Problems</h3>
+                    <p class="text-secondary">From beginner strings to advanced graph theory. Tag-based filtering and difficulty levels for targeted practice.</p>
+                    <div class="mt-auto">
+                        <a href="{% url 'problems:list' %}" class="btn btn-outline-success btn-sm rounded-pill px-4 mt-3">Solve Problems</a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Leaderboard -->
+            <div class="col-md-4">
+                <div class="card h-100 p-5 text-center border-0 shadow-sm rounded-4 hover-lift">
+                    <div class="feature-icon mb-4 fs-1 bg-warning bg-opacity-10 text-warning d-inline-flex align-items-center justify-content-center rounded-circle" style="width: 80px; height: 80px; margin: 0 auto;">
+                        📊
+                    </div>
+                    <h3 class="fw-bold mb-3">Global Rankings</h3>
+                    <p class="text-secondary">Earn ratings, collect badges, and climb the global ladder. Track your progress with detailed submission history.</p>
+                    <div class="mt-auto">
+                        <a href="{% url 'leaderboard:global' %}" class="btn btn-outline-warning btn-sm rounded-pill px-4 mt-3">See Leaderboard</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.display-1 { font-size: 5rem; }
+@media (max-width: 768px) {
+    .display-1 { font-size: 3.5rem; }
+}
+</style>
+{% endblock %}

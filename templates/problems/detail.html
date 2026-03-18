@@ -1,0 +1,177 @@
+<!-- templates/problems/detail.html -->
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-twilight.min.css" rel="stylesheet" />
+
+<div class="container-fluid py-5 px-md-5">
+    <div class="row">
+        <!-- LEFT 65% -->
+        <div class="col-lg-8 pe-lg-5 mb-5 mb-lg-0">
+            <div class="card shadow-sm border-0 h-100 rounded-3">
+                <div class="card-body p-4 p-md-5">
+                    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+                        <h1 class="mb-0 fw-bold">{{ problem.title }}</h1>
+                        {% if request.user.profile.is_setter or request.user.profile.is_admin %}
+                            {% if request.user == problem.author or request.user.profile.is_admin %}
+                                <a href="{% url 'problems:edit' problem.slug %}" class="btn btn-sm btn-outline-secondary px-3 shadow-sm">Edit Problem</a>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-5">
+                        <span class="badge rounded-pill {% if problem.difficulty == 'easy' %}bg-success{% elif problem.difficulty == 'medium' %}bg-warning text-dark{% elif problem.difficulty == 'hard' %}bg-danger{% else %}bg-dark{% endif %} me-2 px-3 py-2">
+                            {{ problem.get_difficulty_display }}
+                        </span>
+                        {% for tag in problem.tags.all %}
+                            <span class="badge bg-light text-secondary border me-1 px-3 py-2">{{ tag.name }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <div class="alert alert-light border rounded-3 d-flex flex-wrap gap-4 mb-5 p-4 shadow-sm">
+                        <div class="me-4"><strong class="text-dark me-2">Time Limit:</strong> {{ problem.time_limit }} seconds</div>
+                        <div><strong class="text-dark me-2">Memory Limit:</strong> {{ problem.memory_limit }} MB</div>
+                    </div>
+
+                    <div class="mb-5 fs-5 lh-lg text-dark">
+                        {{ problem.statement|linebreaksbr }}
+                    </div>
+
+                    <div class="row g-5 mb-5">
+                        {% if problem.input_format %}
+                        <div class="col-md-6">
+                            <h5 class="fw-bold mb-4 border-start border-4 border-primary ps-3">Input Format</h5>
+                            <div class="text-muted lh-base">{{ problem.input_format|linebreaksbr }}</div>
+                        </div>
+                        {% endif %}
+                        {% if problem.output_format %}
+                        <div class="col-md-6">
+                            <h5 class="fw-bold mb-4 border-start border-4 border-success ps-3">Output Format</h5>
+                            <div class="text-muted lh-base">{{ problem.output_format|linebreaksbr }}</div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <h5 class="fw-bold mb-4 border-start border-4 border-warning ps-3">Sample Input & Output</h5>
+                    <div class="row g-4 mb-5">
+                        <div class="col-md-6">
+                            <div class="card bg-dark text-white border-0 h-100 rounded-3 shadow">
+                                <div class="card-header border-secondary bg-dark text-light fw-bold py-3">Sample Input</div>
+                                <div class="card-body p-0 m-0">
+                                    <pre class="m-0 p-4 bg-transparent border-0"><code class="language-text fs-6">{{ problem.sample_input }}</code></pre>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-dark text-white border-0 h-100 rounded-3 shadow">
+                                <div class="card-header border-secondary bg-dark text-light fw-bold py-3">Sample Output</div>
+                                <div class="card-body p-0 m-0">
+                                    <pre class="m-0 p-4 bg-transparent border-0"><code class="language-text fs-6">{{ problem.sample_output }}</code></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if problem.editorial %}
+                        <div class="mb-4 mt-5 pt-4 border-top">
+                            <button class="btn btn-outline-info px-4 py-2" type="button" data-bs-toggle="collapse" data-bs-target="#editorialCollapse">
+                                Toggle Editorial Guide
+                            </button>
+                            <div class="collapse mt-4" id="editorialCollapse">
+                                <div class="card card-body bg-light border-0 shadow-sm p-4 text-muted lh-lg">
+                                    {{ problem.editorial|linebreaksbr }}
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT 35% -->
+        <div class="col-lg-4">
+            <div class="sticky-top" style="top: 30px; z-index: 10;">
+                <div class="card shadow rounded-3 border-0 mb-4 pb-2">
+                    <div class="card-header bg-white pt-4 pb-3 border-bottom">
+                        <h5 class="mb-0 fw-bold">Submit Solution</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        {% if user.is_authenticated %}
+                            <div class="d-grid gap-3">
+                                <a href="{% url 'submissions:submit' problem.slug %}{% if contest %}?contest={{ contest }}{% endif %}" class="btn btn-primary d-flex align-items-center justify-content-center py-3 fs-5 fw-bold shadow-sm rounded-3">
+                                    <i class="bi bi-code-slash me-2 fs-4"></i> OPEN FULL EDITOR
+                                </a>
+                                <p class="text-muted small text-center mb-0 px-2">Clicking above will open the dark-mode code editor with auto-draft saving features.</p>
+                            </div>
+                        {% else %}
+                            <div class="alert alert-warning text-center border-0 shadow-sm p-4 m-0">
+                                <p class="mb-3 text-dark fw-bold">Login to submit your code!</p>
+                                <a href="{% url 'accounts:login' %}" class="btn btn-primary px-5 py-2 shadow-sm rounded-pill">Log In</a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if user.is_authenticated %}
+                <div class="card shadow-sm rounded-3 border-0">
+                    <div class="card-header bg-white pt-4 pb-3 border-bottom">
+                        <h6 class="mb-0 fw-bold">Your Recent Submissions</h6>
+                    </div>
+                    <div class="card-body p-0">
+                        {% if user_submissions %}
+                            <div class="list-group list-group-flush rounded-bottom-3">
+                                {% for sub in user_submissions %}
+                                    <div class="list-group-item d-flex justify-content-between align-items-center p-4 {% if forloop.last %}rounded-bottom-3{% endif %}">
+                                        <div>
+                                            <span class="{{ sub.verdict_css_class }} fw-bold d-block mb-1">{{ sub.get_verdict_display }}</span>
+                                            <small class="text-muted uppercase fw-bold" style="font-size: 0.75rem;">{{ sub.get_language_display }}</small>
+                                        </div>
+                                        <small class="text-muted opacity-75">{{ sub.submitted_at|date:"M d H:i" }}</small>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center p-5">
+                                <p class="text-muted mb-0">No submissions for this problem yet.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const codeTextarea = document.querySelector('textarea[name="code"]');
+        if (codeTextarea) {
+            codeTextarea.addEventListener('keydown', function(e) {
+                if (e.key === 'Tab') {
+                    e.preventDefault();
+                    let start = this.selectionStart;
+                    let end = this.selectionEnd;
+                    this.value = this.value.substring(0, start) + "    " + this.value.substring(end);
+                    this.selectionStart = this.selectionEnd = start + 4;
+                }
+            });
+        }
+    });
+</script>
+<style>
+    .font-monospace { 
+        font-family: 'Consolas', 'Courier New', monospace !important; 
+        font-size: 14px;
+        line-height: 1.5;
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+    }
+    textarea[name="code"]:focus {
+        background-color: #fff;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+    }
+</style>
+{% endblock %}

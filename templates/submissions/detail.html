@@ -1,0 +1,118 @@
+<!-- templates/submissions/detail.html -->
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">Submission #{{ submission.pk }}</h2>
+        <div class="d-flex gap-2">
+            <a href="{% url 'problems:detail' submission.problem.slug %}" class="btn btn-outline-primary px-4 rounded-pill fw-bold"><i class="bi bi-arrow-left me-2"></i>Back to Problem</a>
+            <a href="{% url 'submissions:history' %}" class="btn btn-light border px-4 rounded-pill fw-bold text-muted">All My Submissions</a>
+        </div>
+    </div>
+
+    <!-- Verdict Hero Banner -->
+    <div class="card shadow-lg border-0 rounded-4 overflow-hidden mb-5">
+        <div class="card-body p-0">
+            <div class="row g-0">
+                <div class="col-md-5 p-5 d-flex flex-column justify-content-center text-white 
+                    {% if submission.verdict == 'AC' %}bg-success
+                    {% elif submission.verdict == 'WA' %}bg-danger
+                    {% elif submission.verdict == 'TLE' %}bg-warning text-dark
+                    {% elif submission.verdict == 'RE' %}bg-purple
+                    {% elif submission.verdict == 'CE' %}bg-dark-orange
+                    {% else %}bg-secondary{% endif %}">
+                    
+                    <h1 class="display-3 fw-bold mb-2">{{ submission.get_verdict_display|upper }}</h1>
+                    <p class="fs-4 opacity-75 mb-0">Verdict finalized on {{ submission.submitted_at|date:"M d, H:i" }}</p>
+                    
+                    <div class="mt-5 d-flex gap-4">
+                        <div class="text-center">
+                            <small class="d-block text-uppercase fw-bold opacity-75">Time</small>
+                            <span class="fs-4 fw-bold">{% if submission.time_used %}{{ submission.time_used|floatformat:3 }}s{% else %}-{% endif %}</span>
+                        </div>
+                        <div class="text-center">
+                            <small class="d-block text-uppercase fw-bold opacity-75">Memory</small>
+                            <span class="fs-4 fw-bold">{{ submission.memory_used|default:0 }} MB</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-7 p-5 bg-white">
+                    <div class="row g-4">
+                        <div class="col-6">
+                            <h6 class="text-muted fw-bold text-uppercase small mb-2">Problem</h6>
+                            <h4 class="fw-bold"><a href="{% url 'problems:detail' submission.problem.slug %}" class="text-dark text-decoration-none">{{ submission.problem.title }}</a></h4>
+                        </div>
+                        <div class="col-6 text-end">
+                            <h6 class="text-muted fw-bold text-uppercase small mb-2">Participant</h6>
+                            <h4 class="fw-bold"><a href="{% url 'accounts:profile' submission.user.username %}" class="text-primary text-decoration-none">@{{ submission.user.username }}</a></h4>
+                        </div>
+                        <div class="col-6">
+                            <h6 class="text-muted fw-bold text-uppercase small mb-2">Contest</h6>
+                            {% if submission.contest %}
+                                <h4 class="fw-bold text-warning"><i class="bi bi-trophy-fill me-2"></i>{{ submission.contest.title }}</h4>
+                            {% else %}
+                                <h4 class="fw-bold text-secondary"><i class="bi bi-person-fill me-2"></i>Practice Mode</h4>
+                            {% endif %}
+                        </div>
+                        <div class="col-6 text-end">
+                            <h6 class="text-muted fw-bold text-uppercase small mb-2">Language</h6>
+                            <h4 class="fw-bold"><span class="badge bg-light text-dark border px-4 py-2 rounded-pill">{{ submission.get_language_display }}</span></h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Output Section (If RE or CE) -->
+    {% if submission.error_output %}
+    <div class="card shadow-sm border-0 bg-dark text-white rounded-4 mb-5 border-start border-5 border-warning">
+        <div class="card-header bg-dark border-secondary pt-3 pb-2 px-4">
+            <h5 class="fw-bold text-warning mb-0"><i class="bi bi-exclamation-triangle-fill me-2"></i>Execution Error Details</h5>
+        </div>
+        <div class="card-body p-4">
+            <pre class="mb-0 text-white-50 fs-6" style="white-space: pre-wrap; font-family: 'Consolas', 'Monaco', monospace;">{{ submission.error_output }}</pre>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Code Display Section -->
+    <div class="card shadow border-0 rounded-4 overflow-hidden mb-5">
+        <div class="card-header bg-white border-bottom p-4 d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="fw-bold mb-1">Source Code Explorer</h5>
+                <small class="text-muted">Total Characters: {{ submission.code|length }} | Lines: {{ submission.code|linebreaksbr|length }}</small>
+            </div>
+            <button class="btn btn-outline-primary fw-bold px-4 rounded-pill btn-sm" onclick="copyCode()">
+                <i class="bi bi-clipboard2-fill me-2"></i>Copy Code
+            </button>
+        </div>
+        <div class="card-body p-0 bg-dark">
+            <pre class="m-0 p-4 border-0" style="height: 600px;"><code id="source-code" class="{% if submission.language == 'python3' %}language-python{% elif submission.language == 'cpp' %}language-cpp{% elif submission.language == 'java' %}language-java{% elif submission.language == 'javascript' %}language-javascript{% else %}language-clike{% endif %} line-numbers"># Submission path: {{ submission.pk }}_{{ submission.user.username }}.{{ submission.language }}
+{{ submission.code }}</code></pre>
+        </div>
+    </div>
+</div>
+
+<style>
+.bg-purple { background-color: #6f42c1 !important; }
+.bg-dark-orange { background-color: #d35400 !important; }
+/* Custom scrollbar for Dark Code View */
+pre::-webkit-scrollbar { width: 10px; height: 10px; }
+pre::-webkit-scrollbar-track { background: #1e1e1e; }
+pre::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+pre::-webkit-scrollbar-thumb:hover { background: #444; }
+</style>
+
+<script>
+    function copyCode() {
+        const code = document.getElementById('source-code').innerText;
+        navigator.clipboard.writeText(code).then(() => {
+            alert('Code copied to clipboard!');
+        });
+    }
+</script>
+{% endblock %}

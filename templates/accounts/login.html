@@ -1,0 +1,47 @@
+<!-- templates/accounts/login.html -->
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Sign In - CodeArena{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper py-5">
+    <div class="card shadow-lg border-0 rounded-4 p-5 mx-auto" style="max-width: 480px;">
+        <div class="text-center mb-5">
+            <div class="d-inline-flex p-3 bg-primary bg-opacity-10 rounded-circle mb-3">
+                <span style="font-size: 2rem;">🔐</span>
+            </div>
+            <h1 class="fw-bold mb-2">Welcome Back</h1>
+            <p class="text-secondary">Sign in to continue to the arena</p>
+        </div>
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger mb-4">
+            {% for error in form.non_field_errors %}
+                <p class="mb-0">{{ error }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            {{ form|crispy }}
+            <div class="d-grid gap-3 mt-4">
+                <button type="submit" class="btn btn-primary btn-lg fw-bold shadow-sm">LOG IN</button>
+            </div>
+        </form>
+
+        <div class="text-center mt-5 pt-3 border-top">
+            <p class="text-secondary mb-0">Don't have an arena account?
+            <a href="{% url 'accounts:register' %}" class="fw-bold text-primary text-decoration-none ms-1">Register Now</a></p>
+        </div>
+    </div>
+</div>
+
+<style>
+.auth-wrapper { min-height: 70vh; display: flex; align-items: center; justify-content: center; }
+.auth-form input { border-radius: 8px !important; padding: 0.75rem 1rem !important; margin-top: 0.5rem !important; }
+.auth-form label { font-weight: 600; color: var(--text-secondary); margin-left: 0.25rem; }
+.auth-form .invalid-feedback { font-weight: 600; }
+</style>
+{% endblock %}

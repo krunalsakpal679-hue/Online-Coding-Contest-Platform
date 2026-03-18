@@ -1,0 +1,83 @@
+<!-- templates/submissions/submit.html -->
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow border-0 mb-4 bg-dark text-white rounded-3">
+                <div class="card-body p-4 p-md-5 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="mb-2 text-light fw-bold">Submit Solution</h2>
+                        <p class="mb-0 text-white-50 fs-5">
+                            Target: <a href="{% url 'problems:detail' problem.slug %}" class="text-info text-decoration-none fw-bold">{{ problem.title }}</a>
+                            {% if contest %}
+                            <span class="mx-3 border-start border-secondary pe-2"></span> Contest: <a href="{% url 'contests:detail' contest.slug %}" class="text-warning text-decoration-none fw-bold">{{ contest.title }}</a>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow border-0 rounded-3">
+                <div class="card-body p-4 p-md-5">
+                    <form method="post" id="sub-form">
+                        {% csrf_token %}
+                        <div class="mb-5" style="max-width: 350px;">
+                            <label class="form-label text-muted fw-bold text-uppercase small mb-2"><i class="bi bi-code-slash me-2"></i>Select Language</label>
+                            {{ form.language|as_crispy_field }}
+                        </div>
+                        
+                        <div class="mb-3 d-flex justify-content-between align-items-end">
+                            <label class="form-label text-muted fw-bold text-uppercase small mb-0"><i class="bi bi-terminal me-2"></i>Source Code Editor</label>
+                            <div>
+                                <span id="draft-notice" class="badge bg-info text-dark shadow-sm me-3 px-3 py-2 rounded-pill" style="display:none;"><i class="bi bi-cloud-arrow-down-fill me-1"></i> Draft Restored</span>
+                                <button type="button" class="btn btn-sm btn-outline-danger px-3 rounded-pill fw-bold" id="clear-btn"><i class="bi bi-trash3-fill me-1"></i>Clear Editor</button>
+                            </div>
+                        </div>
+                        
+                        <div class="border border-2 border-primary rounded-3 p-1 bg-dark shadow-sm position-relative">
+                            {{ form.code|as_crispy_field }}
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mt-3 text-secondary small px-2 font-monospace fw-bold">
+                            <span id="char-count">0 Chars</span>
+                            <span id="line-count">1 Lines</span>
+                        </div>
+                        
+                        <div class="text-end mt-5 pt-4 border-top">
+                            <a href="{% url 'problems:detail' problem.slug %}" class="btn btn-light border px-4 py-2 me-3 fw-bold rounded-pill text-muted">Cancel Submission</a>
+                            <button type="submit" class="btn btn-primary btn-lg fw-bold px-5 py-2 shadow-sm rounded-pill"><i class="bi bi-cloud-arrow-up-fill me-2"></i>Submit Code For Evaluation</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    window.PROBLEM_SLUG = "{{ problem.slug }}";
+</script>
+<script src="/static/js/editor.js"></script>
+
+<style>
+/* Remove django default label for code since we made our own */
+#div_id_code label { display: none !important; }
+.code-textarea {
+    background-color: #1e1e1e !important;
+    color: #d4d4d4 !important;
+    font-size: 15px !important;
+    line-height: 1.6;
+    border: none !important;
+    padding: 1.5rem !important;
+    resize: vertical;
+    border-radius: 6px;
+}
+.code-textarea:focus {
+    box-shadow: none !important;
+    outline: none !important;
+}
+</style>
+{% endblock %}

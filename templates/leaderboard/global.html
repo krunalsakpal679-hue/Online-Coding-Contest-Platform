@@ -1,0 +1,117 @@
+<!-- templates/leaderboard/global.html -->
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-5 pb-3 border-bottom">
+        <h2 class="fw-bold mb-0"><i class="bi bi-globe me-3 text-primary"></i>Global Platform Rankings</h2>
+        <div class="mt-3 mt-md-0 d-flex gap-3">
+            <form method="get" class="input-group shadow-sm rounded-pill" style="min-width: 300px;">
+                <input type="text" name="search" class="form-control border-0 px-3 fs-5" placeholder="Search users by name..." value="{{ request.GET.search }}">
+                <button class="btn btn-primary d-flex align-items-center px-3" type="submit">
+                    <i class="bi bi-search me-2"></i> SEARCH
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden mb-5">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-dark text-white text-center">
+                    <tr>
+                        <th class="ps-4 py-4 fw-bold" style="width: 10%">Rank</th>
+                        <th class="py-4 text-start">User Profile</th>
+                        <th class="py-4">Rating Level</th>
+                        <th class="py-4">Problems Solved</th>
+                        <th class="py-4">Contests Won</th>
+                        <th class="pe-4 py-4 text-end">Updated</th>
+                    </tr>
+                </thead>
+                <tbody class="text-center bg-white">
+                    {% for item in ranked_profiles %}
+                    <tr {% if item.profile.user == request.user %}class="table-primary border-start border-4 border-primary"{% endif %}>
+                        <td class="ps-4 fw-bold">
+                            {% if item.rank == 1 %}
+                                <span class="fs-4">🥇</span>
+                            {% elif item.rank == 2 %}
+                                <span class="fs-4">🥈</span>
+                            {% elif item.rank == 3 %}
+                                <span class="fs-4">🥉</span>
+                            {% else %}
+                                #{{ item.rank }}
+                            {% endif %}
+                        </td>
+                        <td class="text-start">
+                            <div class="d-flex align-items-center">
+                                {% if item.profile.avatar %}
+                                    <img src="{{ item.profile.avatar.url }}" alt="" class="rounded-circle me-3" style="width: 45px; height: 45px; object-fit: cover;">
+                                {% else %}
+                                    <div class="rounded-circle bg-secondary text-white d-flex justify-content-center align-items-center me-3" style="width: 45px; height: 45px; font-weight: bold;">
+                                        {{ item.profile.user.username|make_list|first|upper }}
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <a href="{% url 'accounts:profile' item.profile.user.username %}" class="fw-bold text-dark text-decoration-none d-block">
+                                        @{{ item.profile.user.username }}
+                                        {% if item.profile.user == request.user %}
+                                            <span class="badge bg-primary ms-1" style="font-size: 0.6rem;">YOU</span>
+                                        {% endif %}
+                                    </a>
+                                    <small class="text-muted">{{ item.profile.country|default:"Anonymous Zone" }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge rounded-pill shadow-sm px-4 py-2 fs-6 fw-bold
+                                {% if item.profile.rating < 1200 %}bg-secondary
+                                {% elif item.profile.rating < 1400 %}bg-success
+                                {% elif item.profile.rating < 1600 %}bg-primary
+                                {% elif item.profile.rating < 1900 %}bg-purple
+                                {% else %}bg-orange text-dark{% endif %}">
+                                {{ item.profile.rating }}
+                            </span>
+                        </td>
+                        <td class="fw-bold fs-5 text-secondary">{{ item.profile.solved }}</td>
+                        <td class="fw-bold fs-5">{{ item.profile.user.contests_entered.count }}</td>
+                        <td class="pe-4 text-end small text-muted">{{ item.profile.user.date_joined|date:"M Y" }} (Joined)</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5">
+                            <h4 class="text-muted">No users found match your search criteria.</h4>
+                            <p class="text-muted">Invite a friend to join the platform!</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if is_paginated %}
+        <div class="card-footer bg-light border-0 py-4 d-flex justify-content-center">
+            <nav>
+                <ul class="pagination mb-0 shadow-sm border-0 gap-2">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item"><a class="page-link text-primary fw-bold px-4 py-2 rounded-pill shadow-sm" href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">Prev</a></li>
+                    {% endif %}
+                    
+                    <li class="page-item active"><span class="page-link bg-primary text-white border-primary fw-bold px-4 py-2 shadow-sm rounded-pill">{{ page_obj.number }}</span></li>
+                    
+                    {% if page_obj.has_next %}
+                        <li class="page-item"><a class="page-link text-primary fw-bold px-4 py-2 rounded-pill shadow-sm" href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">Next</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.bg-purple { background-color: #6f42c1 !important; color: white; }
+.bg-orange { background-color: #fd7e14 !important; color: white; }
+.table-primary { background-color: #e7f1ff !important; }
+</style>
+{% endblock %}

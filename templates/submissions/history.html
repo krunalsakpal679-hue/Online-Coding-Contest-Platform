@@ -1,0 +1,147 @@
+<!-- templates/submissions/history.html -->
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-5 pb-3 border-bottom">
+        <h2 class="fw-bold mb-0">{% if is_all_submissions %}Global Submissions{% else %}My Submissions{% endif %}</h2>
+        <a href="{% url 'problems:list' %}" class="btn btn-outline-primary shadow-sm px-4 rounded-pill fw-bold"><i class="bi bi-search me-2"></i> Browse Problems</a>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-5 rounded-4 overflow-hidden">
+        <div class="card-body bg-light p-4 p-md-5">
+            <h5 class="fw-bold mb-4 text-secondary"><i class="bi bi-funnel-fill me-2"></i> Filter Submissions</h5>
+            <form method="get" class="row g-4 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label text-muted small fw-bold text-uppercase mb-2">Verdict Status</label>
+                    <select name="verdict" class="form-select border-0 shadow-sm py-2 px-3 fw-bold text-secondary">
+                        <option value="">Any Verdict</option>
+                        <option value="AC" {% if request.GET.verdict == 'AC' %}selected{% endif %}>Accepted (AC)</option>
+                        <option value="WA" {% if request.GET.verdict == 'WA' %}selected{% endif %}>Wrong Answer (WA)</option>
+                        <option value="TLE" {% if request.GET.verdict == 'TLE' %}selected{% endif %}>Time Limit (TLE)</option>
+                        <option value="RE" {% if request.GET.verdict == 'RE' %}selected{% endif %}>Runtime Error (RE)</option>
+                        <option value="CE" {% if request.GET.verdict == 'CE' %}selected{% endif %}>Compile Error (CE)</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-muted small fw-bold text-uppercase mb-2">Programming Language</label>
+                    <select name="language" class="form-select border-0 shadow-sm py-2 px-3 fw-bold text-secondary">
+                        <option value="">Any Language</option>
+                        <option value="python3" {% if request.GET.language == 'python3' %}selected{% endif %}>Python 3</option>
+                        <option value="cpp" {% if request.GET.language == 'cpp' %}selected{% endif %}>C++ 17</option>
+                        <option value="java" {% if request.GET.language == 'java' %}selected{% endif %}>Java</option>
+                        <option value="javascript" {% if request.GET.language == 'javascript' %}selected{% endif %}>JavaScript</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label text-muted small fw-bold text-uppercase mb-2">Problem Target (Slug)</label>
+                    <input type="text" name="problem" class="form-control border-0 shadow-sm py-2 px-3 fw-bold text-dark" placeholder="e.g. two-sum" value="{{ request.GET.problem }}">
+                </div>
+                <div class="col-md-2 text-end">
+                    <button type="submit" class="btn btn-primary w-100 fw-bold shadow-sm py-2 rounded-pill"><i class="bi bi-filter-circle-fill me-2"></i>Apply Filters</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow border-0 rounded-4 overflow-hidden mb-5">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="bg-dark text-white">
+                    <tr>
+                        <th class="ps-4 py-4 fw-bold">#ID</th>
+                        {% if is_all_submissions %}<th class="py-4">Contestant</th>{% endif %}
+                        <th class="py-4">Problem Context</th>
+                        <th class="py-4">Contest Target</th>
+                        <th class="py-4 text-center">Language</th>
+                        <th class="py-4 text-center">Final Verdict</th>
+                        <th class="py-4 text-end">Time / Mem</th>
+                        <th class="pe-4 py-4 text-end">Submitted Time</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white">
+                    {% for sub in submissions %}
+                    <tr style="cursor: pointer;" onclick="window.location='{% url 'submissions:detail' sub.pk %}'">
+                        <td class="ps-4 fw-bold text-secondary">{{ sub.pk }}</td>
+                        {% if is_all_submissions %}
+                            <td class="fw-bold"><a href="{% url 'accounts:profile' sub.user.username %}" class="text-decoration-none text-dark">@{{ sub.user.username }}</a></td>
+                        {% endif %}
+                        <td>
+                            <a href="{% url 'problems:detail' sub.problem.slug %}" class="fw-bold text-decoration-none text-primary">{{ sub.problem.title }}</a>
+                        </td>
+                        <td>
+                            {% if sub.contest %}
+                                <a href="{% url 'contests:detail' sub.contest.slug %}" class="text-muted text-decoration-none fw-bold"><i class="bi bi-trophy-fill text-warning me-2"></i>{{ sub.contest.title|truncatechars:20 }}</a>
+                            {% else %}
+                                <span class="badge bg-light text-secondary border px-3 py-2 rounded-pill"><i class="bi bi-person-fill me-1"></i> Practice Mode</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <span class="badge bg-light text-dark border px-3 py-2 rounded-pill fw-bold shadow-sm">{{ sub.get_language_display }}</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge rounded-pill shadow-sm px-4 py-2 fw-bold text-uppercase w-75
+                                {% if sub.verdict == 'AC' %}bg-success
+                                {% elif sub.verdict == 'WA' %}bg-danger
+                                {% elif sub.verdict == 'TLE' %}bg-warning text-dark
+                                {% elif sub.verdict == 'RE' %}bg-purple
+                                {% elif sub.verdict == 'CE' %}bg-dark-orange
+                                {% else %}bg-secondary{% endif %}">
+                                {{ sub.get_verdict_display }}
+                            </span>
+                        </td>
+                        <td class="text-end font-monospace small fw-bold text-dark">
+                            {% if sub.verdict == 'AC' or sub.verdict == 'WA' %}
+                                {{ sub.time_used|floatformat:3 }}s<br><span class="text-muted">{{ sub.memory_used }} MB</span>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end pe-4 text-muted small fw-bold">{{ sub.submitted_at|timesince }} ago</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="{% if is_all_submissions %}8{% else %}7{% endif %}" class="text-center py-5 my-5">
+                            <i class="bi bi-inbox fs-1 text-muted opacity-50 d-block mb-3"></i>
+                            <h4 class="text-muted fw-bold mb-3">No submissions found.</h4>
+                            <p class="text-secondary mb-4">You haven't submitted anything that matches these filters.</p>
+                            <a href="{% url 'problems:list' %}" class="btn btn-primary px-5 py-2 shadow-sm rounded-pill fw-bold">Find a Problem to Solve</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination -->
+        {% if is_paginated %}
+        <div class="card-footer bg-light border-0 py-4 d-flex justify-content-center border-top">
+            <nav>
+                <ul class="pagination mb-0 shadow-sm border-0">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item"><a class="page-link text-primary fw-bold px-4 py-2" href="?page={{ page_obj.previous_page_number }}{% if request.GET.verdict %}&verdict={{ request.GET.verdict }}{% endif %}{% if request.GET.language %}&language={{ request.GET.language }}{% endif %}{% if request.GET.problem %}&problem={{ request.GET.problem }}{% endif %}">Prev</a></li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link text-muted px-4 py-2 border-0 bg-white">Prev</span></li>
+                    {% endif %}
+                    
+                    <li class="page-item active"><span class="page-link bg-primary text-white border-primary fw-bold px-4 py-2">{{ page_obj.number }}</span></li>
+                    
+                    {% if page_obj.has_next %}
+                        <li class="page-item"><a class="page-link text-primary fw-bold px-4 py-2" href="?page={{ page_obj.next_page_number }}{% if request.GET.verdict %}&verdict={{ request.GET.verdict }}{% endif %}{% if request.GET.language %}&language={{ request.GET.language }}{% endif %}{% if request.GET.problem %}&problem={{ request.GET.problem }}{% endif %}">Next</a></li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link text-muted px-4 py-2 border-0 bg-white">Next</span></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.bg-purple { background-color: #6f42c1 !important; color: white; }
+.bg-dark-orange { background-color: #d35400 !important; color: white; }
+tr:hover { background-color: #f8f9fa !important; }
+</style>
+{% endblock %}

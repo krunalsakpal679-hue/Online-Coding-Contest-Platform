@@ -1,0 +1,161 @@
+<!-- templates/leaderboard/contest.html -->
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block content %}
+<div class="container-fluid py-5 px-md-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-5">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'contests:list' %}">Contests</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'contests:detail' contest.slug %}">{{ contest.title }}</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Leaderboard</li>
+                </ol>
+            </nav>
+            <h1 class="fw-bold mb-0">
+                Leaderboard: {{ contest.title }}
+                {% if is_active %}
+                <span class="ms-2 badge bg-success pulse-dot" title="Live Update Active">
+                    <span class="spinner-grow spinner-grow-sm me-1" role="status"></span> LIVE
+                </span>
+                {% endif %}
+            </h1>
+        </div>
+        
+        <div class="text-md-end mt-3 mt-md-0">
+            {% if contest.status != 'ended' %}
+            <div class="card bg-dark text-white shadow-sm border-0 rounded-pill px-4 py-2 d-inline-block">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-clock-history me-2"></i>
+                    <span id="refresh-timer" class="fw-bold">Refreshing in 30s</span>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card shadow border-0 rounded-4 overflow-hidden mb-5" id="leaderboard-container" data-active="{{ is_active|yesno:'true,false' }}" data-contest-slug="{{ contest.slug }}">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="leaderboard-table">
+                <thead class="bg-dark text-white sticky-top" style="z-index: 100;">
+                    <tr>
+                        <th class="ps-4 py-4 text-center" style="width: 80px;">Rank</th>
+                        <th class="py-4">User</th>
+                        <th class="py-4 text-center">Score</th>
+                        <th class="py-4 text-center">Penalty</th>
+                        {% for cp in contest_problems %}
+                        <th class="py-4 text-center">
+                            <a href="{% url 'problems:detail' cp.problem.slug %}?contest={{ contest.slug }}" class="text-white text-decoration-none">
+                                {{ cp.label }}
+                                <small class="d-block opacity-50">{{ cp.points }} pts</small>
+                            </a>
+                        </th>
+                        {% endfor %}
+                        <th class="pe-4 py-4 text-center">Solved</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white">
+                    {% for rank in rankings %}
+                    <tr id="user-row-{{ rank.user.id }}" data-user-id="{{ rank.user.id }}" {% if rank.user == request.user %}class="table-primary"{% endif %}>
+                        <td class="ps-4 text-center fw-bold">
+                            {% if rank.rank == 1 %}
+                                <span class="fs-4">🥇</span>
+                            {% elif rank.rank == 2 %}
+                                <span class="fs-4">🥈</span>
+                            {% elif rank.rank == 3 %}
+                                <span class="fs-4">🥉</span>
+                            {% else %}
+                                {{ rank.rank }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                {% if rank.user.profile.avatar %}
+                                    <img src="{{ rank.user.profile.avatar.url }}" alt="" class="rounded-circle me-3" style="width: 40px; height: 40px; object-fit: cover; border: 2px solid #eee;">
+                                {% else %}
+                                    <div class="rounded-circle bg-secondary text-white d-flex justify-content-center align-items-center me-3" style="width: 40px; height: 40px; font-weight: bold;">
+                                        {{ rank.user.username|make_list|first|upper }}
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <a href="{% url 'accounts:profile' rank.user.username %}" class="fw-bold text-dark text-decoration-none d-block">
+                                        {{ rank.user.username }}
+                                        {% if rank.user == request.user %}
+                                            <span class="badge bg-primary ms-1" style="font-size: 0.6rem;">YOU</span>
+                                        {% endif %}
+                                    </a>
+                                    <small class="text-muted">{{ rank.user.profile.get_role_display }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-center fw-bold text-primary fs-5">{{ rank.score|intcomma }}</td>
+                        <td class="text-center text-muted small fw-bold">{{ rank.penalty|intcomma }}</td>
+                        
+                        {% for cell in rank.problem_cells %}
+                        <td class="text-center">
+                            {% if cell.solved %}
+                                <div class="solved-cell p-2 rounded-3 bg-success bg-opacity-10">
+                                    <span class="text-success fw-bold d-block"><i class="bi bi-check-circle-fill"></i></span>
+                                    <small class="text-success fw-bold">+{{ cell.time }}</small>
+                                    {% if cell.attempts > 0 %}
+                                        <small class="d-block text-muted" style="font-size: 0.7rem;">({{ cell.attempts }} fails)</small>
+                                    {% endif %}
+                                </div>
+                            {% elif cell.attempts > 0 %}
+                                <div class="attempted-cell p-2 rounded-3 bg-danger bg-opacity-10">
+                                    <span class="text-danger fw-bold">-{{ cell.attempts }}</span>
+                                </div>
+                            {% else %}
+                                <span class="text-light opacity-25">-</span>
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+                        
+                        <td class="pe-4 text-center fw-bold fs-5">
+                            {{ rank.problems_solved }} / {{ contest_problems|length }}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="{{ contest_problems|length|add:5 }}" class="text-center py-5">
+                            <div class="py-5">
+                                <i class="bi bi-trophy fs-1 text-muted opacity-25 mb-3 d-block"></i>
+                                <h4 class="text-muted">No rankings available yet.</h4>
+                                <p class="text-muted mb-0">Participants will appear here once they join or submit solutions.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if my_rank %}
+    <div class="fixed-bottom bg-primary text-white p-3 shadow-lg d-md-none">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+                <span class="fw-bold me-3 fs-3">#{{ my_rank.rank }}</span>
+                <div>
+                    <span class="fw-bold d-block">Your Position</span>
+                    <small>{{ my_rank.score }} pts • {{ my_rank.penalty }} penalty</small>
+                </div>
+            </div>
+            <a href="#user-row-{{ my_user_id }}" class="btn btn-outline-light btn-sm rounded-pill px-3">View Row</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.sticky-top { top: 70px; }
+.pulse-dot { animation: pulse 2s infinite; }
+@keyframes pulse { 0% { opacity: 0.7; } 50% { opacity: 1; } 100% { opacity: 0.7; } }
+tr.table-primary { border-left: 5px solid #0d6efd; }
+.solved-cell, .attempted-cell { transition: all 0.2s; }
+.table-hover tbody tr:hover .solved-cell { background-opacity: 0.2; transform: scale(1.05); }
+</style>
+
+<script src="/static/js/leaderboard.js"></script>
+{% endblock %}

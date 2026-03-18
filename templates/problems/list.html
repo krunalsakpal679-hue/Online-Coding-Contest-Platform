@@ -1,0 +1,159 @@
+<!-- templates/problems/list.html -->
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Explore Problems - CodeArena{% endblock %}
+
+{% block content %}
+<div class="row mb-5 align-items-center">
+    <div class="col-md-6">
+        <h1 class="fw-bold mb-1">Problem Archives</h1>
+        <p class="text-secondary mb-0">Sharpen your skills with over 600 hand-picked challenges</p>
+    </div>
+    <div class="col-md-6 text-md-end mt-3 mt-md-0">
+        {% if request.user.profile.is_setter or request.user.profile.is_admin %}
+            <a href="{% url 'problems:create' %}" class="btn btn-primary shadow-sm px-4 fw-bold">CREATE NEW PROBLEM</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Sidebar -->
+    <div class="col-lg-3">
+        <div class="filter-sidebar">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-header bg-primary bg-opacity-10 border-0 p-4">
+                    <h5 class="mb-0 fw-bold text-primary">Filters & Search</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="get" action="{% url 'problems:list' %}">
+                        <!-- Search -->
+                        <div class="mb-4">
+                            <label class="form-label text-muted small fw-bold text-uppercase opacity-75">Text Search</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-0"><i class="bi bi-search"></i></span>
+                                <input type="text" name="search" class="form-control bg-light border-0 px-3" placeholder="Title, ID or content..." value="{{ current_filters.search }}">
+                            </div>
+                        </div>
+
+                        <!-- Difficulty -->
+                        <div class="mb-4">
+                            <label class="form-label text-muted small fw-bold text-uppercase opacity-75 mb-3">Target Difficulty</label>
+                            <div class="d-flex flex-column gap-2">
+                                <label class="filter-radio-btn p-3 rounded-3 border-1 bg-light d-flex align-items-center cursor-pointer transition">
+                                    <input class="form-check-input me-3" type="radio" name="difficulty" value="" {% if not current_filters.difficulty %}checked{% endif %}>
+                                    <span class="fw-bold fs-6">All Difficulties</span>
+                                </label>
+                                <label class="filter-radio-btn p-3 rounded-3 border-1 bg-light d-flex align-items-center cursor-pointer transition text-success">
+                                    <input class="form-check-input me-3" type="radio" name="difficulty" value="easy" {% if current_filters.difficulty == 'easy' %}checked{% endif %}>
+                                    <span class="fw-bold fs-6">Easy</span>
+                                </label>
+                                <label class="filter-radio-btn p-3 rounded-3 border-1 bg-light d-flex align-items-center cursor-pointer transition text-warning">
+                                    <input class="form-check-input me-3" type="radio" name="difficulty" value="medium" {% if current_filters.difficulty == 'medium' %}checked{% endif %}>
+                                    <span class="fw-bold fs-6">Medium</span>
+                                </label>
+                                <label class="filter-radio-btn p-3 rounded-3 border-1 bg-light d-flex align-items-center cursor-pointer transition text-danger">
+                                    <input class="form-check-input me-3" type="radio" name="difficulty" value="hard" {% if current_filters.difficulty == 'hard' %}checked{% endif %}>
+                                    <span class="fw-bold fs-6">Hard</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Tags -->
+                        <div class="mb-4">
+                            <label class="form-label text-muted small fw-bold text-uppercase opacity-75 mb-3">Topic Tags</label>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for tag in all_tags %}
+                                    <div class="tag-checkbox">
+                                        <input type="checkbox" name="tag" value="{{ tag.slug }}" id="tag_{{ tag.slug }}" class="d-none" {% if current_filters.tag == tag.slug %}checked{% endif %}>
+                                        <label for="tag_{{ tag.slug }}" class="tag-pill px-3 py-2 cursor-pointer border-1 transition rounded-pill bg-light d-inline-block">
+                                            {{ tag.name }}
+                                        </label>
+                                    </div>
+                                {% empty %}
+                                    <i class="text-muted small">No active tags available</i>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-5">
+                            <button type="submit" class="btn btn-primary btn-lg fw-bold shadow-sm">APPLY CRITERIA</button>
+                            <a href="{% url 'problems:list' %}" class="btn btn-secondary btn-sm border-0">Clear Selection</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Problem List -->
+    <div class="col-lg-9">
+        {% if problems %}
+            <div class="row g-4">
+                {% for problem in problems %}
+                <div class="col-12">
+                    <a href="{% url 'problems:detail' problem.slug %}" class="text-decoration-none text-reset">
+                        <div class="card problem-card {{ problem.difficulty }} border-0 shadow-sm p-4 rounded-4 transition hover-lift">
+                            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                                <div class="flex-grow-1">
+                                    <div class="d-flex align-items-center gap-3 mb-2">
+                                        <span class="fw-bold fs-4 text-primary">#{{ forloop.counter|add:page_obj.start_index|add:-1 }}</span>
+                                        <h3 class="mb-0 fw-bold">
+                                            {{ problem.title }}
+                                            {% if problem.id in solved_problem_ids %}
+                                                <i class="bi bi-check-circle-fill text-success ms-2" title="Solved"></i>
+                                            {% endif %}
+                                        </h3>
+                                    </div>
+                                    <div class="d-flex flex-wrap gap-2 mb-3">
+                                        {% for tag in problem.tags.all %}
+                                            <span class="badge bg-primary bg-opacity-10 text-primary border-0 rounded-pill px-3 py-2 text-uppercase fw-bold" style="font-size: 0.65rem;">{{ tag.name }}</span>
+                                        {% empty %}
+                                            <span class="badge bg-secondary bg-opacity-10 text-secondary border-0 rounded-pill px-3 py-2 text-uppercase fw-bold" style="font-size: 0.65rem;">General Topic</span>
+                                        {% endfor %}
+                                    </div>
+                                    <div class="d-flex gap-4 text-muted small fw-semibold">
+                                        <span><i class="bi bi-person-circle fs-6 me-2"></i>@{{ problem.author.username }}</span>
+                                        <span><i class="bi bi-check-circle-fill fs-6 me-2"></i>{{ problem.submissions.count|intcomma }} tries</span>
+                                        <span class="text-success fw-bold"><i class="bi bi-bar-chart-fill fs-6 me-2"></i>{{ problem.acceptance_rate|floatformat:1 }}% passing</span>
+                                    </div>
+                                </div>
+                                <div class="text-md-end">
+                                    <span class="badge badge-{{ problem.difficulty }} fs-6 px-4 py-2 shadow-sm">{{ problem.get_difficulty_display }}</span>
+                                    <div class="mt-3 text-primary fw-bold" style="font-size: 0.9rem;">Solve <i class="bi bi-arrow-right ms-1"></i></div>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Custom Reusable Pagination -->
+            {% include "components/pagination.html" %}
+
+        {% else %}
+            <div class="card border-0 shadow-lg text-center py-5 rounded-4 p-5">
+                <div class="mb-4 display-1 opacity-25">🔍</div>
+                <h2 class="fw-bold text-primary mb-3">No matching challenges</h2>
+                <p class="text-secondary mb-4 mx-auto" style="max-width: 500px;">We couldn't find any coding problems matching your current criteria. Try removing some tags or adjusting the difficulty filter.</p>
+                <div>
+                    <a href="{% url 'problems:list' %}" class="btn btn-primary btn-lg rounded-pill px-5">CLEAR ALL FILTERS</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.filter-radio-btn { cursor: pointer; border: 2px solid transparent; }
+.filter-radio-btn:hover { background: var(--bg-muted) !important; transform: translateX(5px); }
+.filter-radio-btn input:checked + span { color: var(--color-accent); font-weight: 800; }
+.filter-radio-btn:has(input:checked) { border-color: var(--color-accent); background: #ffffff !important; box-shadow: var(--shadow-sm); }
+
+.tag-checkbox input:checked + label { background-color: var(--color-accent) !important; color: white !important; border-color: var(--color-accent) !important; box-shadow: var(--shadow-sm); }
+.hover-lift:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg) !important; cursor: pointer; }
+.pagination .page-link { color: var(--text-primary); transition: 0.2s; }
+.pagination .page-link:hover { background: var(--color-accent); color: white; transform: translateY(-2px); }
+</style>
+{% endblock %}

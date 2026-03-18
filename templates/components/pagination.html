@@ -1,0 +1,48 @@
+<!-- templates/components/pagination.html -->
+{% if is_paginated %}
+<nav class="d-flex justify-content-center mt-5">
+    <ul class="pagination gap-2 border-0">
+        {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link rounded-3 border-0 shadow-sm px-4 py-3 fw-bold transition" href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+            </li>
+        {% endif %}
+
+        {% for i in paginator.page_range %}
+            {% if page_obj.number == i %}
+                <li class="page-item active">
+                    <span class="page-link rounded-3 border-0 shadow px-4 py-3 fw-bold bg-primary">{{ i }}</span>
+                </li>
+            {% elif i > page_obj.number|add:'-3' and i < page_obj.number|add:'3' %}
+                <li class="page-item">
+                    <a class="page-link rounded-3 border-0 shadow-sm px-4 py-3 fw-bold transition" href="?page={{ i }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ i }}</a>
+                </li>
+            {% elif i == 1 or i == paginator.num_pages %}
+                <li class="page-item">
+                    <a class="page-link rounded-3 border-0 shadow-sm px-4 py-3 fw-bold transition" href="?page={{ i }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ i }}</a>
+                </li>
+            {% elif i == page_obj.number|add:'-3' or i == page_obj.number|add:'3' %}
+                <li class="page-item disabled">
+                    <span class="page-link rounded-3 border-0 bg-transparent px-2 py-3 fw-bold opacity-25">...</span>
+                </li>
+            {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link rounded-3 border-0 shadow-sm px-4 py-3 fw-bold transition" href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
+        {% endif %}
+    </ul>
+</nav>
+
+<style>
+.pagination .page-link { color: var(--text-primary); background: var(--bg-card); transition: 0.2s; }
+.pagination .page-link:hover:not(.active) { background: var(--bg-muted); transform: translateY(-2px); color: var(--color-primary); }
+.pagination .page-item.active .page-link { background: var(--color-primary) !important; color: white !important; }
+</style>
+{% endif %}

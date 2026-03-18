@@ -1,0 +1,153 @@
+<!-- templates/accounts/profile.html -->
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}@{{ profile_user.username }}'s Profile - CodeArena{% endblock %}
+
+{% block content %}
+<div class="row g-5 my-5 mt-5">
+    <!-- Profile Sidebar -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-lg rounded-5 overflow-hidden p-5 text-center profile-card h-100 transition hover-lift">
+            <div class="position-relative d-inline-block mb-4 mx-auto">
+                {% if profile_user.profile.avatar %}
+                    <img src="{{ profile_user.profile.avatar.url }}" alt="Avatar" class="profile-avatar shadow-lg" style="width: 160px; height: 160px; object-fit: cover; border-radius: 50%; border: 6px solid var(--border-color); padding: 5px; background: white;">
+                {% else %}
+                    <div class="profile-avatar shadow-lg bg-primary text-white d-flex align-items-center justify-content-center fw-bold" style="width: 160px; height: 160px; border-radius: 50%; border: 6px solid var(--border-color); padding: 5px; font-size: 5rem; background: linear-gradient(135deg, var(--color-primary), var(--color-accent));">
+                        {{ profile_user.username|make_list|first|upper }}
+                    </div>
+                {% endif %}
+                <span class="position-absolute bottom-0 end-0 bg-success border border-white rounded-circle p-2" style="width: 24px; height: 24px;" title="Elite Member"></span>
+            </div>
+
+            <h2 class="fw-bold mb-1">{{ profile_user.first_name }} {{ profile_user.last_name }}</h2>
+            <p class="text-secondary fw-bold small text-uppercase letter-spacing-1 mb-4">@{{ profile_user.username }}</p>
+
+            <div class="d-flex justify-content-center gap-2 mb-5 flex-wrap">
+                <span class="badge bg-warning bg-opacity-10 text-warning px-4 py-3 rounded-4 shadow-sm fw-bold border-1 border-warning border-opacity-25 fs-5 w-100">RATING: {{ profile_user.profile.rating|intcomma }}</span>
+                <span class="badge bg-success bg-opacity-10 text-success px-4 py-2 rounded-4 fw-bold border-1 border-success border-opacity-25 w-100 mt-2">SOLVED: {{ problems_solved|intcomma }}</span>
+            </div>
+
+            <div class="text-start mb-5 pt-4 border-top">
+                <div class="d-flex align-items-center mb-3">
+                    <span class="p-2 bg-light rounded-3 me-3 opacity-75">📍</span>
+                    <span class="text-secondary fw-bold text-uppercase small">{{ profile_user.profile.country|default:"GLOBAL ARENA" }}</span>
+                </div>
+                {% if profile_user.profile.github_url %}
+                <div class="d-flex align-items-center mb-0">
+                    <span class="p-2 bg-light rounded-3 me-3 opacity-75"><i class="bi bi-github"></i></span>
+                    <a href="{{ profile_user.profile.github_url }}" class="text-secondary fw-bold text-uppercase small text-decoration-none hover-primary transition">VIEW GITHUB</a>
+                </div>
+                {% endif %}
+            </div>
+
+            {% if is_own_profile %}
+                <a href="{% url 'accounts:edit_profile' %}" class="btn btn-primary btn-lg w-100 fw-bold rounded-4 shadow py-3">EDIT ACCOUNT SETTINGS</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Main Profile Content -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 p-0 overflow-hidden h-100">
+            <div class="card-header bg-white border-bottom p-0">
+                <div class="tabs px-4 border-0 mb-0">
+                    <button class="tab-btn active px-4" data-tab-target="sub-feed">ACTIVITY LOG</button>
+                    <button class="tab-btn px-4" data-tab-target="contest-feed">TOURNAMENT RECORDS</button>
+                    {% if profile_user.profile.bio %}
+                    <button class="tab-btn px-4" data-tab-target="bio-feed">BIOGRAPHY</button>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="tab-content active p-4 py-5" id="sub-feed">
+                    {% if recent_submissions %}
+                        <div class="table-responsive">
+                            <table class="table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th class="ps-4">MISSION TITLE</th>
+                                        <th>TECHNOLOGY</th>
+                                        <th>VERDICT STATUS</th>
+                                        <th class="text-end pe-4">STAMPED AT</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                {% for sub in recent_submissions %}
+                                    <tr class="transition hover-bg-muted cursor-pointer">
+                                        <td class="ps-4 fw-bold">
+                                            <a href="{% url 'submissions:detail' sub.pk %}" class="text-decoration-none text-reset">{{ sub.problem.title }}</a>
+                                        </td>
+                                        <td class="text-muted"><span class="badge bg-light text-secondary border-0 px-3 py-2 fw-bold">{{ sub.get_language_display }}</span></td>
+                                        <td>
+                                            <span class="badge verdict-badge {{ sub.verdict_css_class }} px-4 py-2 border-0 shadow-sm fw-bold">
+                                                {{ sub.get_verdict_display }}
+                                            </span>
+                                        </td>
+                                        <td class="text-end pe-4 opacity-50 small">{{ sub.submitted_at|date:"M d, Y" }}</td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="p-5 text-center text-muted">
+                            <div class="display-1 opacity-25 mb-4">📜</div>
+                            <h3 class="fw-bold text-secondary">Arena Journal Clear</h3>
+                            <p class="mb-0">This warrior has not recorded any missions in recent records.</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="tab-content p-4 py-5" id="contest-feed">
+                    {% if contests %}
+                        <div class="row g-4">
+                        {% for contest in contests %}
+                            <div class="col-12">
+                                <div class="card border-1 border-light bg-light bg-opacity-25 rounded-4 p-4 hover-lift transition">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h5 class="fw-bold mb-1 text-primary">{{ contest.title }}</h5>
+                                            <p class="text-muted small mb-0"><i class="bi bi-calendar-event me-2"></i>Participated on {{ contest.start_time|date:"M d, Y" }}</p>
+                                        </div>
+                                        <a href="{% url 'contests:detail' contest.slug %}" class="btn btn-outline btn-sm px-4">VIEW RESULT</a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="p-5 text-center text-muted">
+                            <div class="display-1 opacity-25 mb-4">🏟️</div>
+                            <h3 class="fw-bold text-secondary">Tournament History Empty</h3>
+                            <p class="mb-0">This warrior has not yet entered any sanctioned tournaments.</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                {% if profile_user.profile.bio %}
+                <div class="tab-content p-5" id="bio-feed">
+                    <h4 class="fw-bold text-primary mb-4 border-bottom pb-4"><i class="bi bi-chat-square-quote me-3"></i>THE WARRIOR'S STORY</h4>
+                    <p class="text-secondary h5 lh-lg opacity-75 fst-italic">"{{ profile_user.profile.bio|linebreaksbr }}"</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.profile-card { border-top: 10px solid var(--color-primary); }
+.letter-spacing-1 { letter-spacing: 1px; }
+.transition { transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.2s ease; }
+.hover-lift:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg) !important; }
+.hover-bg-muted:hover { background-color: var(--bg-muted) !important; }
+.cursor-pointer { cursor: pointer; }
+.tab-btn { padding: 1.5rem 0 !important; font-weight: 800; font-size: 0.85rem; letter-spacing: 1px; color: var(--text-secondary); opacity: 0.6; }
+.tab-btn.active { color: var(--color-accent); opacity: 1; border-bottom-color: var(--color-accent) !important; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+.verdict-badge.ac { background-color: rgba(22, 163, 74, 0.1); color: var(--color-success); border: 1px solid rgba(22, 163, 74, 0.2) !important; }
+.verdict-badge.wa { background-color: rgba(220, 38, 38, 0.1); color: var(--color-danger); border: 1px solid rgba(220, 38, 38, 0.2) !important; }
+</style>
+{% endblock %}
